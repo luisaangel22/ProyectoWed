@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ECO-UTMACH · Monitoreo inteligente de residuos · UTMACH</title>
+  <meta name="description" content="ECO-UTMACH: sistema inteligente para el monitoreo de residuos mediante sensores en la Universidad Técnica de Machala. ESP32, sensores ultrasónicos, plataforma web y monitor de telemetría.">
+  <meta name="theme-color" content="#04070f">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/app.css?v=33">
+</head>
+<body>
+
+<a class="skip-link" href="#top">Saltar al contenido</a>
+
+<svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true">
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M20 4c0 9-5.5 14-12 14-1.7 0-3.2-.4-4-1 0-8 5-13 12-13h4Z"/><path d="M4 21c1.5-6.5 6-11 12-13"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3.5 9.5a13 13 0 0 1 17 0"/><path d="M6.5 13a8.5 8.5 0 0 1 11 0"/><path d="M9.5 16.5a4 4 0 0 1 5 0"/><circle cx="12" cy="19.5" r="1.1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-bluetooth" viewBox="0 0 24 24"><path d="m7 7 10 10-5 4V3l5 4L7 17"/></symbol>
+  <symbol id="i-waves" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 0 0 .01"/><path d="M8 12a4 4 0 0 1 4-4"/><path d="M8 16a8 8 0 0 0 8-8"/><path d="M8 20a12 12 0 0 0 12-12"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 15a8 8 0 1 1 16 0"/><path d="m12 15 3.5-4.5"/><path d="M4 19h16"/></symbol>
+  <symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 8h10a3 3 0 1 0-3-3"/><path d="M3 12h14a3 3 0 1 1-3 3"/><path d="M3 16h7"/></symbol>
+  <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M4 9v6h3l5 4V5L7 9H4Z"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M18.5 6.5a8 8 0 0 1 0 11"/></symbol>
+  <symbol id="i-screen" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4.5 12.5 5 5L20 7"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4.5 13H11l-1 9 8.5-11H12l1-9Z"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9.5 3v4M14.5 3v4M9.5 17v4M14.5 17v4M3 9.5h4M3 14.5h4M17 9.5h4M17 14.5h4"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="m6 7 1 13h10l1-13"/><path d="M10 11v5M14 11v5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5"/><circle cx="12" cy="17.2" r=".9" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 5 3 8.5 7 10 4-1.5 7-5 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-droplet" viewBox="0 0 24 24"><path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11Z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M6 3h10a2 2 0 0 1 2 2v16H8a2 2 0 0 1-2-2V3Z"/><path d="M6 17h12"/><path d="M10 3v6l2-1.5L14 9V3"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M15.5 5.5a3 3 0 0 1 0 5.6"/><path d="M17 14a5.5 5.5 0 0 1 3.5 5"/></symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5"/><path d="M12 12v9"/></symbol>
+  <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 3v5M15 3v5"/><path d="M6 8h12v3a6 6 0 0 1-12 0V8Z"/><path d="M12 17v4"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h6a3 3 0 0 0 0-6H10a3 3 0 0 1 0-6h6"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.2" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.5 2.5 3.8 5.5 3.8 8.5s-1.3 6-3.8 8.5c-2.5-2.5-3.8-5.5-3.8-8.5S9.5 6 12 3.5Z"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h13l-3 4 3 4H5"/></symbol>
+  <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9.5 4v16"/></symbol>
+
+  <!-- Ilustraciones de componentes -->
+  <symbol id="c-esp32" viewBox="0 0 200 120">
+    <rect x="38" y="18" width="124" height="84" rx="7" fill="#0c2138" stroke="#3f7fbe" stroke-width="1.5"/>
+    <rect x="58" y="30" width="84" height="52" rx="4" fill="#22364d" stroke="#7f9bb8"/>
+    <text x="100" y="61" text-anchor="middle" font-family="monospace" font-size="10" fill="#c9dcf5">ESP32</text>
+    <rect x="86" y="94" width="28" height="12" rx="2" fill="#c8d4e3"/>
+    <g stroke="#7dd3fc" stroke-width="1.4">
+      <path d="M46 30H36M46 42H36M46 54H36M46 66H36M46 78H36"/>
+      <path d="M154 30h10M154 42h10M154 54h10M154 66h10M154 78h10"/>
+    </g>
+    <circle cx="48" cy="22" r="2" fill="#4da3ff"/>
+    <circle cx="152" cy="22" r="2" fill="#4da3ff"/>
+  </symbol>
+  <symbol id="c-hcsr04" viewBox="0 0 200 120">
+    <rect x="42" y="38" width="116" height="48" rx="5" fill="#12395f" stroke="#4da3ff" stroke-width="1.4"/>
+    <circle cx="70" cy="62" r="16" fill="#9fb3c8" stroke="#e2ecf7"/>
+    <circle cx="70" cy="62" r="9" fill="#5b7088"/>
+    <circle cx="130" cy="62" r="16" fill="#9fb3c8" stroke="#e2ecf7"/>
+    <circle cx="130" cy="62" r="9" fill="#5b7088"/>
+    <rect x="90" y="52" width="20" height="20" rx="2" fill="#22364d" stroke="#7f9bb8"/>
+    <path d="M70 86v8M90 86v8M110 86v8M130 86v8" stroke="#9fb3c8" stroke-width="2"/>
+    <text x="100" y="110" text-anchor="middle" font-family="monospace" font-size="8" fill="#8b9bb6">HC-SR04</text>
+  </symbol>
+  <symbol id="c-box" viewBox="0 0 200 120">
+    <path d="M46 44 100 24l54 20v46l-54 20-54-20Z" fill="#122a44" stroke="#4da3ff" stroke-width="1.4"/>
+    <path d="M46 44l54 20 54-20M100 64v46" fill="none" stroke="#7dd3fc" stroke-width="1.2"/>
+    <path d="M46 44v10l54 20 54-20V44" fill="none" stroke="#4da3ff" stroke-width="1.2"/>
+    <circle cx="132" cy="74" r="3" fill="#7dd3fc"/>
+    <text x="100" y="114" text-anchor="middle" font-family="monospace" font-size="8" fill="#8b9bb6">CAJA</text>
+  </symbol>
+  <symbol id="c-servo" viewBox="0 0 200 120">
+    <rect x="56" y="44" width="76" height="52" rx="6" fill="#1b4a7d" stroke="#4da3ff" stroke-width="1.4"/>
+    <rect x="70" y="32" width="48" height="14" rx="3" fill="#12395f"/>
+    <circle cx="94" cy="66" r="10" fill="#dbe7f5"/>
+    <circle cx="94" cy="66" r="3" fill="#5b7088"/>
+    <rect x="90" y="16" width="8" height="18" rx="4" fill="#e2ecf7"/>
+    <path d="M132 54h22M132 62h22M132 70h22" stroke="#fbbf54" stroke-width="2.2"/>
+    <text x="94" y="112" text-anchor="middle" font-family="monospace" font-size="8" fill="#8b9bb6">SG90</text>
+  </symbol>
+  <symbol id="c-power" viewBox="0 0 200 120">
+    <rect x="50" y="38" width="86" height="50" rx="7" fill="#152a44" stroke="#4da3ff" stroke-width="1.4"/>
+    <rect x="64" y="50" width="26" height="10" rx="2" fill="#7dd3fc"/>
+    <text x="100" y="78" text-anchor="middle" font-family="monospace" font-size="8" fill="#c9dcf5">5V · 1A</text>
+    <path d="M136 63h22" stroke="#fbbf54" stroke-width="3"/>
+    <rect x="158" y="56" width="14" height="14" rx="2" fill="#9fb3c8"/>
+    <path d="M50 55H36M50 71H36" stroke="#9fb3c8" stroke-width="3"/>
+  </symbol>
+  <symbol id="c-protoboard" viewBox="0 0 200 120">
+    <rect x="20" y="28" width="160" height="66" rx="5" fill="#e9eff7" stroke="#b9c8da"/>
+    <line x1="30" y1="38" x2="170" y2="38" stroke="#ff6b6b" stroke-width="2"/>
+    <line x1="30" y1="84" x2="170" y2="84" stroke="#4da3ff" stroke-width="2"/>
+    <g stroke="#93a4b8" stroke-width="4" stroke-dasharray="1 9" stroke-linecap="round">
+      <line x1="32" y1="50" x2="168" y2="50"/>
+      <line x1="32" y1="60" x2="168" y2="60"/>
+      <line x1="32" y1="70" x2="168" y2="70"/>
+    </g>
+    <text x="100" y="110" text-anchor="middle" font-family="monospace" font-size="8" fill="#8b9bb6">PROTOBOARD</text>
+  </symbol>
+  <symbol id="c-dupont" viewBox="0 0 200 120">
+    <path d="M26 40c30-18 44 22 74 4s44-18 74 0" fill="none" stroke="#4da3ff" stroke-width="4" stroke-linecap="round"/>
+    <path d="M26 58c30 18 44-18 74 0s44 18 74 0" fill="none" stroke="#fbbf54" stroke-width="4" stroke-linecap="round"/>
+    <path d="M26 76c30-16 44 20 74 2s44-16 74 2" fill="none" stroke="#7dd3fc" stroke-width="4" stroke-linecap="round"/>
+    <g fill="#c8d4e3">
+      <rect x="16" y="34" width="12" height="10" rx="2"/><rect x="16" y="52" width="12" height="10" rx="2"/>
+      <rect x="16" y="70" width="12" height="10" rx="2"/>
+      <rect x="168" y="32" width="12" height="10" rx="2"/><rect x="168" y="50" width="12" height="10" rx="2"/>
+      <rect x="168" y="70" width="12" height="10" rx="2"/>
+    </g>
+    <text x="100" y="110" text-anchor="middle" font-family="monospace" font-size="8" fill="#8b9bb6">DUPONT</text>
+  </symbol>
+  <symbol id="c-bin" viewBox="0 0 200 120">
+    <path d="M72 30h56l-5 62a10 10 0 0 1-10 9h-26a10 10 0 0 1-10-9Z" fill="#12314f" stroke="#4da3ff" stroke-width="1.5"/>
+    <rect x="66" y="22" width="68" height="11" rx="5" fill="#1d4d7c" stroke="#7dd3fc"/>
+    <rect x="86" y="50" width="28" height="18" rx="3" fill="#03101f" stroke="#7dd3fc"/>
+    <text x="100" y="63" text-anchor="middle" font-family="monospace" font-size="8" fill="#d3e5ff">0%</text>
+  </symbol>
+  <symbol id="c-mq135" viewBox="0 0 200 120">
+    <rect x="48" y="34" width="104" height="54" rx="5" fill="#12395f" stroke="#4da3ff" stroke-width="1.4"/>
+    <circle cx="100" cy="61" r="18" fill="#203850" stroke="#9fb3c8"/>
+    <circle cx="100" cy="61" r="12" fill="none" stroke="#6f8aa6" stroke-dasharray="2 3"/>
+    <circle cx="100" cy="61" r="6" fill="#0b1b30" stroke="#7dd3fc"/>
+    <path d="M72 88v8M88 88v8M104 88v8M120 88v8M136 88v8" stroke="#9fb3c8" stroke-width="2"/>
+    <text x="100" y="112" text-anchor="middle" font-family="monospace" font-size="8" fill="#8b9bb6">MQ-135</text>
+  </symbol>
+  <symbol id="c-oled" viewBox="0 0 200 120">
+    <rect x="54" y="22" width="92" height="66" rx="5" fill="#0a1730" stroke="#4da3ff" stroke-width="1.4"/>
+    <rect x="63" y="31" width="74" height="46" rx="3" fill="#02060d" stroke="#7dd3fc"/>
+    <text x="100" y="48" text-anchor="middle" font-family="monospace" font-size="7" fill="#7dd3fc">ECO-UTM</text>
+    <text x="100" y="66" text-anchor="middle" font-family="monospace" font-size="15" fill="#d3e5ff">0%</text>
+    <path d="M72 88v10M91 88v10M110 88v10M129 88v10" stroke="#9fb3c8" stroke-width="2"/>
+  </symbol>
+</svg>
+
+<div class="ambient" aria-hidden="true">
+  <div class="ambient-glow ambient-glow-a"></div>
+  <div class="ambient-glow ambient-glow-b"></div>
+  <div class="ambient-grid"></div>
+</div>
+
+<header class="site-header" id="siteHeader">
+  <div class="container nav">
+    <button class="index-toggle" id="indexToggle" type="button" aria-expanded="false" aria-controls="indexPanel" aria-label="Abrir menú de secciones" title="Secciones">
+      <svg class="icon"><use href="#i-panel"/></svg>
+    </button>
+    <a class="brand" href="/" aria-label="EcoUtmach, inicio">
+      <span class="brand-mark"><svg class="icon"><use href="#i-leaf"/></svg></span>
+      <span class="brand-name">Eco<span>Utmach</span></span>
+    </a>
+    <a href="/contacto" class="btn btn-ghost nav-cta">Solicitar demo</a>
+  </div>
+  <div class="section-bar">
+    <nav class="container section-bar-inner" id="sectionBar" aria-label="Apartados de la página">
+      <a class="section-chip" data-index-link href="/proyecto"><svg class="icon"><use href="#i-book"/></svg><span>Proyecto</span></a>
+      <a class="section-chip" data-index-link href="/equipo"><svg class="icon"><use href="#i-users"/></svg><span>Equipo</span></a>
+      <a class="section-chip" data-index-link href="/componentes"><svg class="icon"><use href="#i-cube"/></svg><span>Componentes</span></a>
+      <a class="section-chip" data-index-link href="/problematica"><svg class="icon"><use href="#i-alert"/></svg><span>Problemática</span></a>
+      <a class="section-chip" data-index-link href="/solucion"><svg class="icon"><use href="#i-spark"/></svg><span>Solución</span></a>
+      <a class="section-chip" data-index-link href="/objetivos"><svg class="icon"><use href="#i-target"/></svg><span>Objetivos</span></a>
+      <a class="section-chip" data-index-link href="/metodologia"><svg class="icon"><use href="#i-route"/></svg><span>Metodología</span></a>
+      <a class="section-chip" data-index-link href="/presupuesto"><svg class="icon"><use href="#i-wallet"/></svg><span>Presupuesto</span></a>
+      <a class="section-chip" data-index-link href="/impacto"><svg class="icon"><use href="#i-globe"/></svg><span>Impacto</span></a>
+      <a class="section-chip" data-index-link href="/conclusiones"><svg class="icon"><use href="#i-flag"/></svg><span>Conclusiones</span></a>
+      <a class="section-chip" data-index-link href="/conexiones"><svg class="icon"><use href="#i-plug"/></svg><span>Conexiones</span></a>
+      <a class="section-chip" data-index-link href="/monitor"><svg class="icon"><use href="#i-screen"/></svg><span>Monitor</span></a>
+      <a class="section-chip" data-index-link href="/contacto"><svg class="icon"><use href="#i-mail"/></svg><span>Contacto</span></a>
+    </nav>
+    <div class="container section-scroll-wrap">
+      <div class="section-scroll" id="sectionScroll" aria-hidden="true">
+        <div class="section-scroll-thumb" id="sectionScrollThumb"></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <!-- ============================ HERO / PUBLICIDAD ============================ -->
+  <section class="hero" hidden>
+    <div class="container hero-grid">
+      <div class="hero-copy reveal">
+        <span class="eyebrow"><span class="live-pulse"></span> Universidad Técnica de Machala · Nivelación de TI</span>
+        <h1>ECO-<span class="grad">UTMACH</span></h1>
+        <p class="hero-subtitle">
+          Desarrollo de un sistema inteligente para el monitoreo de residuos mediante sensores
+          en la Universidad Técnica de Machala.
+        </p>
+        <p class="lead">
+          Un tacho inteligente que detecta a la persona, abre la tapa sin contacto, mide el nivel
+          de llenado y envía la información a una plataforma web. Así se sabe cuándo vaciar cada
+          contenedor y se mantiene el campus limpio, ordenado y acogedor.
+        </p>
+        <div class="hero-motto">
+          <svg class="icon"><use href="#i-leaf"/></svg> “Tecnología inteligente, un campus más verde”.
+        </div>
+        <div class="hero-actions">
+          <a href="/proyecto" class="btn btn-primary">
+            Conocer el proyecto <svg class="icon"><use href="#i-arrow"/></svg>
+          </a>
+          <a href="/monitor" class="btn btn-ghost">Ver monitor en vivo</a>
+        </div>
+        <ul class="hero-points">
+          <li><svg class="icon"><use href="#i-check"/></svg> Detección ultrasónica</li>
+          <li><svg class="icon"><use href="#i-check"/></svg> Apertura automática</li>
+          <li><svg class="icon"><use href="#i-check"/></svg> Monitoreo web</li>
+        </ul>
+        <div class="hero-uni">
+          <strong>Universidad Técnica de Machala</strong>
+          <span class="uni-dot" aria-hidden="true"></span>
+          <span>Nivelación de Tecnologías de la Información</span>
+          <span class="uni-dot" aria-hidden="true"></span>
+          <span>Periodo 2026-2 · Paralelo B · Grupo 1</span>
+        </div>
+      </div>
+
+      <div class="hero-visual reveal" aria-label="Ilustración del tacho inteligente con sensores y pantalla OLED">
+        <div class="visual-orbit" aria-hidden="true"></div>
+        <svg class="bin-art" viewBox="0 0 460 460" role="img" aria-label="Tacho alto EcoUtmach con tapa giratoria, pantalla OLED y ondas de sensor">
+          <defs>
+            <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#10233f"/>
+              <stop offset="1" stop-color="#050a12"/>
+            </linearGradient>
+            <linearGradient id="lidGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#1d3f66"/>
+              <stop offset="1" stop-color="#071120"/>
+            </linearGradient>
+            <linearGradient id="screenGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#04101d"/>
+              <stop offset="1" stop-color="#02060d"/>
+            </linearGradient>
+            <linearGradient id="wasteGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#4da3ff"/>
+              <stop offset="1" stop-color="#1d4ed8"/>
+            </linearGradient>
+            <clipPath id="bodyClip">
+              <path d="M170 176h120l-8 224a26 26 0 0 1-26 24h-52a26 26 0 0 1-26-24Z"/>
+            </clipPath>
+            <filter id="softGlow" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="7" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+
+          <circle cx="230" cy="232" r="196" class="orbit-ring"/>
+          <circle cx="230" cy="232" r="158" class="orbit-ring orbit-ring-2"/>
+          <ellipse cx="230" cy="436" rx="106" ry="16" fill="#03060e" opacity=".9"/>
+
+          <!-- Tapa giratoria sobre bisagra trasera -->
+          <g class="bin-lid" transform="rotate(-18 166 168)">
+            <rect x="158" y="144" width="144" height="26" rx="11" fill="url(#lidGrad)" stroke="#4da3ff" stroke-opacity=".45" stroke-width="1.6"/>
+            <rect x="206" y="132" width="48" height="12" rx="6" fill="#091427" stroke="#4da3ff" stroke-opacity=".5"/>
+            <rect x="166" y="151" width="128" height="4" rx="2" fill="#7dd3fc" opacity=".24"/>
+          </g>
+          <circle cx="166" cy="168" r="4.5" fill="#0b1b30" stroke="#4da3ff" stroke-opacity=".65"/>
+          <rect x="174" y="172" width="112" height="8" rx="4" fill="#02060d" stroke="#4da3ff" stroke-opacity=".28"/>
+
+          <!-- Cuerpo alto -->
+          <path d="M170 176h120l-8 224a26 26 0 0 1-26 24h-52a26 26 0 0 1-26-24Z"
+                fill="url(#bodyGrad)" stroke="#4da3ff" stroke-opacity=".42" stroke-width="1.8"/>
+          <path d="M178 186h104" stroke="#ffffff" stroke-opacity=".16" stroke-width="6" stroke-linecap="round"/>
+          <g clip-path="url(#bodyClip)" stroke="#ffffff" stroke-opacity=".13" stroke-width="10">
+            <path d="M162 350 262 250"/>
+            <path d="M174 388 274 288"/>
+            <path d="M196 416 296 316"/>
+          </g>
+
+          <!-- OLED -->
+          <g>
+            <rect x="186" y="210" width="88" height="68" rx="8" fill="url(#screenGrad)" stroke="#4da3ff" stroke-opacity=".5" stroke-width="1.4"/>
+            <text x="197" y="228" class="svg-screen-label">ECO-UTM · 01</text>
+            <text x="197" y="256" class="svg-screen-big">0%</text>
+            <text x="197" y="270" class="svg-screen-label">NIVEL 0%</text>
+            <circle cx="261" cy="250" r="2.6" fill="#7dd3fc" class="svg-live-dot"/>
+          </g>
+
+          <!-- Módulo ultrasónico frontal -->
+          <g>
+            <rect x="190" y="188" width="80" height="18" rx="5" fill="#0a1730" stroke="#7dd3fc" stroke-opacity=".55" stroke-width="1.3"/>
+            <circle cx="208" cy="197" r="5" fill="#040b16" stroke="#7dd3fc" stroke-opacity=".85"/>
+            <circle cx="250" cy="197" r="5" fill="#040b16" stroke="#7dd3fc" stroke-opacity=".85"/>
+            <circle cx="208" cy="197" r="1.7" fill="#7dd3fc"/>
+            <circle cx="250" cy="197" r="1.7" fill="#7dd3fc"/>
+          </g>
+          <g class="sonar-waves" stroke="#7dd3fc" fill="none" stroke-linecap="round">
+            <path d="M276 190c10 4 15 12 15 22" stroke-opacity=".8" stroke-width="2"/>
+            <path d="M284 182c16 7 24 17 24 30" stroke-opacity=".5" stroke-width="2"/>
+            <path d="M292 174c22 9 33 23 33 40" stroke-opacity=".28" stroke-width="2"/>
+          </g>
+
+          <!-- Ventana de llenado -->
+          <g>
+            <rect x="188" y="318" width="84" height="86" rx="8" fill="#04101f" stroke="#4da3ff" stroke-opacity=".32"/>
+            <text x="198" y="334" class="svg-screen-label">LLENADO</text>
+            <rect x="196" y="344" width="68" height="46" rx="4" fill="#091427"/>
+            <rect x="196" y="386" width="68" height="4" rx="2" fill="url(#wasteGrad)" opacity=".35"/>
+            <text x="264" y="382" class="svg-screen-label" text-anchor="end">0%</text>
+          </g>
+
+          <!-- LED de estado -->
+          <g class="led-row">
+            <circle cx="202" cy="414" r="3" fill="#4da3ff" filter="url(#softGlow)"/>
+            <circle cx="214" cy="414" r="3" fill="#7dd3fc" opacity=".6"/>
+            <circle cx="226" cy="414" r="3" fill="#fbbf54" opacity=".3"/>
+          </g>
+        </svg>
+
+        <div class="float-chip chip-a">
+          <span class="chip-icon"><svg class="icon"><use href="#i-waves"/></svg></span>
+          <span><strong>Tapa automática</strong><small>Sin contacto</small></span>
+        </div>
+        <div class="float-chip chip-b">
+          <span class="chip-icon amber"><svg class="icon"><use href="#i-gauge"/></svg></span>
+          <span><strong>Llenado 0%</strong><small>Sin datos</small></span>
+        </div>
+        <div class="float-chip chip-c">
+          <span class="chip-icon cyan"><svg class="icon"><use href="#i-wind"/></svg></span>
+          <span><strong>Aire fresco</strong><small>Índice 0</small></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="stats-strip reveal">
+        <div class="stat"><strong>2</strong><span>Sensores ultrasónicos</span></div>
+        <div class="stat"><strong>1.3&quot;</strong><span>Pantalla OLED I2C</span></div>
+        <div class="stat"><strong>ESP32 + Web</strong><span>Hardware y plataforma</span></div>
+        <div class="stat"><strong>8</strong><span>Integrantes del grupo</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ PRESENTACIÓN DEL PROYECTO ============================ -->
+  <section hidden class="section" id="presentacion">
+    <div class="container">
+      <div class="split-head reveal">
+        <div>
+          <span class="eyebrow">Presentación del proyecto</span>
+          <h2>¿Qué es ECO-UTMACH?</h2>
+        </div>
+        <p class="section-sub">Un tacho inteligente que mide su nivel de llenado, cuida la higiene y
+          envía los datos a una plataforma web.</p>
+      </div>
+
+      <div class="content-grid">
+        <div class="prose reveal">
+          <p class="prose-lead">
+            <strong>ECO-UTMACH</strong> es un prototipo académico que convierte un tacho común en un
+            punto de monitoreo: detecta a la persona, abre la tapa sin contacto, mide el nivel de
+            residuos y publica la información en una página web.
+          </p>
+          <p>
+            Usa un ESP32, dos sensores ultrasónicos y un sensor de olores. La idea es que el personal
+            de limpieza sepa cuándo vaciar cada tacho antes de que se desborde, sin recorrer todo el
+            campus a ciegas.
+          </p>
+          <div class="callout">
+            <svg class="icon"><use href="#i-shield"/></svg>
+            <p><strong>Estado actual:</strong> el prototipo está en construcción y el ESP32 aún no se
+              conecta al backend; por eso el monitor muestra ceros y «SIN DATOS».</p>
+          </div>
+        </div>
+
+        <aside class="info-panel reveal">
+          <span class="spec-badge"><svg class="icon"><use href="#i-leaf"/></svg> Ficha del proyecto</span>
+          <h3>Datos generales</h3>
+          <div class="info-row"><span>Nombre</span><strong>ECO-UTMACH</strong></div>
+          <div class="info-row"><span>Universidad</span><strong>Universidad Técnica de Machala</strong></div>
+          <div class="info-row"><span>Periodo</span><strong>2026-2</strong></div>
+          <div class="info-row"><span>Paralelo / grupo</span><strong>Paralelo B · Grupo 1</strong></div>
+          <div class="info-row"><span>Lema</span><strong>Tecnología inteligente, un campus más verde</strong></div>
+          <a href="/equipo" class="text-link">Conocer a los integrantes <svg class="icon"><use href="#i-arrow"/></svg></a>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ EQUIPO ============================ -->
+  <section hidden class="section section-alt" id="equipo">
+    <div class="container">
+      <div class="split-head reveal">
+        <div>
+          <span class="eyebrow">Integrantes del grupo</span>
+          <h2>Quiénes desarrollan ECO-UTMACH.</h2>
+        </div>
+        <p class="section-sub">Ocho estudiantes de la Nivelación de Tecnologías de la Información de la
+          Universidad Técnica de Machala, Periodo 2026-2, Paralelo B, Grupo 1.</p>
+      </div>
+
+      <div class="team-grid">
+        <article class="team-card reveal">
+          <div class="team-photo"><img src="/img/equipo/lesther.jpeg" alt="Fotografía de Lesther Paul Lema Guerrero" loading="lazy"></div>
+          <div class="team-info"><strong>Lesther Paul Lema Guerrero</strong><span>Integrante · Grupo 1</span></div>
+        </article>
+        <article class="team-card reveal">
+          <div class="team-photo"><img src="/img/equipo/heidy.jpeg" alt="Fotografía de Heidy Anahi Celi Espinoza" loading="lazy"></div>
+          <div class="team-info"><strong>Heidy Anahi Celi Espinoza</strong><span>Integrante · Grupo 1</span></div>
+        </article>
+        <article class="team-card reveal">
+          <div class="team-photo"><img src="/img/equipo/luis.jpeg" alt="Fotografía de Luis Ángel Carrión Luzón" loading="lazy"></div>
+          <div class="team-info"><strong>Luis Ángel Carrión Luzón</strong><span>Integrante · Grupo 1</span></div>
+        </article>
+        <article class="team-card reveal">
+          <div class="team-photo"><img src="/img/equipo/julian-blanco.jpg?v=31" alt="Fotografía de Julián Eliceo Echevel Ávila" loading="lazy"></div>
+          <div class="team-info"><strong>Julián Eliceo Echevel Ávila</strong><span>Integrante · Grupo 1</span></div>
+        </article>
+        <article class="team-card reveal">
+          <div class="team-photo"><img src="/img/equipo/mathias-blanco.jpg?v=31" alt="Fotografía de Mathias Alfonso Zamora Lañón" loading="lazy"></div>
+          <div class="team-info"><strong>Mathias Alfonso Zamora Lañón</strong><span>Integrante · Grupo 1</span></div>
+        </article>
+        <article class="team-card reveal">
+          <div class="team-photo"><img src="/img/equipo/elian-blanco.jpg?v=31" alt="Fotografía de Elian Javier Fernández Franco" loading="lazy"></div>
+          <div class="team-info"><strong>Elian Javier Fernández Franco</strong><span>Integrante · Grupo 1</span></div>
+        </article>
+        <article class="team-card reveal">
+          <div class="team-photo"><img src="/img/equipo/carlos.jpeg" alt="Fotografía de Carlos Jahir Morocho Pogo" loading="lazy"></div>
+          <div class="team-info"><strong>Carlos Jahir Morocho Pogo</strong><span>Integrante · Grupo 1</span></div>
+        </article>
+        <article class="team-card reveal">
+          <div class="team-photo"><img src="/img/equipo/leiner.jpeg" alt="Fotografía de Leiner David Espinoza Rogel" loading="lazy"></div>
+          <div class="team-info"><strong>Leiner David Espinoza Rogel</strong><span>Integrante · Grupo 1</span></div>
+        </article>
+      </div>
+
+      <div class="teachers-block reveal">
+        <div class="teachers-head">
+          <h3>Docentes responsables</h3>
+          <span class="teachers-note">Materias del grupo</span>
+        </div>
+        <div class="teacher-grid">
+          <article class="teacher-card">
+            <div class="teacher-photo">
+              <img src="/img/equipo/docentes/carlos-vargas.png" alt="Fotografía del Ing. Carlos Vargas" loading="lazy">
+            </div>
+            <div class="teacher-info">
+              <strong>Ing. Carlos Vargas</strong>
+              <span>Técnicas de Programación</span>
+            </div>
+          </article>
+          <article class="teacher-card">
+            <div class="teacher-photo">
+              <img src="/img/equipo/docentes/richard-sucuy.jpeg" alt="Fotografía del Ing. Richard Sucuy" loading="lazy">
+            </div>
+            <div class="teacher-info">
+              <strong>Ing. Richard Sucuy</strong>
+              <span>Lógica Matemática</span>
+            </div>
+          </article>
+          <article class="teacher-card">
+            <div class="teacher-photo">
+              <img src="/img/equipo/docentes/elmer-gallardo.jpeg" alt="Fotografía del Mgtr. Elmer Gallardo" loading="lazy">
+            </div>
+            <div class="teacher-info">
+              <strong>Mgtr. Elmer Gallardo</strong>
+              <span>Lenguaje y Comunicación</span>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div class="academic-panel reveal">
+        <div class="academic-item"><span>Universidad</span><strong>Universidad Técnica de Machala</strong></div>
+        <div class="academic-item"><span>Periodo</span><strong>2026-2</strong></div>
+        <div class="academic-item"><span>Paralelo</span><strong>B</strong></div>
+        <div class="academic-item"><span>Grupo</span><strong>1</strong></div>
+      </div>
+    </div>
+  </section>
+  <!-- ============================ COMPONENTES ELECTRÓNICOS ============================ -->
+  <section hidden class="section" id="componentes">
+    <div class="container">
+      <div class="split-head reveal">
+        <div>
+          <span class="eyebrow">Componentes electrónicos</span>
+          <h2>Qué lleva el prototipo.</h2>
+        </div>
+        <p class="section-sub">Toca cualquier ficha para ver el detalle. Son diez elementos: el
+          controlador, los sensores, el servo, la pantalla, la alimentación y el montaje.</p>
+      </div>
+
+      <div class="component-grid">
+        <article class="component-card reveal">
+          <details>
+            <summary>
+              <span class="component-figure component-figure--photo"><img src="/img/componentes/esp32.jpeg" alt="Módulo ESP32 DevKit" loading="lazy"></span>
+              <span class="component-tag">Controlador</span>
+              <span class="component-name">ESP32 DevKit</span>
+              <span class="component-more">Ver detalle</span>
+            </summary>
+            <p>Lee los sensores, decide cuándo abrir la tapa, mueve el servo y envía la telemetría por Wi-Fi.</p>
+          </details>
+        </article>
+        <article class="component-card reveal">
+          <details>
+            <summary>
+              <span class="component-figure component-figure--photo"><img src="/img/componentes/hc-sr04.jpeg" alt="Sensor ultrasónico HC-SR04" loading="lazy"></span>
+              <span class="component-tag">Sensores · 2 unidades</span>
+              <span class="component-name">2 × HC-SR04</span>
+              <span class="component-more">Ver detalle</span>
+            </summary>
+            <p>Uno detecta a la persona frente al tacho; el otro mide la distancia hasta los residuos para calcular el llenado.</p>
+          </details>
+        </article>
+        <article class="component-card reveal">
+          <details>
+            <summary>
+              <span class="component-figure component-figure--photo"><img src="/img/componentes/servo.jpeg" alt="Servomotor del prototipo" loading="lazy"></span>
+              <span class="component-tag">Actuador</span>
+              <span class="component-name">Servomotor MG90S</span>
+              <span class="component-more">Ver detalle</span>
+            </summary>
+            <p>Abre la tapa cuando hay presencia y la cierra sola después de unos segundos sin nadie cerca.</p>
+          </details>
+        </article>
+        <article class="component-card reveal">
+          <details>
+            <summary>
+              <span class="component-figure component-figure--photo"><img src="/img/componentes/oled.jpg" alt="Pantalla OLED I2C" loading="lazy"></span>
+              <span class="component-tag">Pantalla</span>
+              <span class="component-name">Pantalla OLED 1.3&quot;</span>
+              <span class="component-more">Ver detalle</span>
+            </summary>
+            <p>Muestra el nivel, el olor y el estado del tacho en el propio contenedor, sin abrir la web.</p>
+          </details>
+        </article>
+        <article class="component-card reveal">
+          <details>
+            <summary>
+              <span class="component-figure component-figure--photo"><img src="/img/componentes/olor.jpeg" alt="Sensor de olores" loading="lazy"></span>
+              <span class="component-tag">Sensor · olor</span>
+              <span class="component-name">Sensor MQ-135</span>
+              <span class="component-more">Ver detalle</span>
+            </summary>
+            <p>Entrega una señal según el olor detectado; el módulo permite ajustar el umbral con su potenciómetro.</p>
+          </details>
+        </article>
+        <article class="component-card reveal">
+          <details>
+            <summary>
+              <span class="component-figure component-figure--photo"><img src="/img/componentes/fuente.jpg" alt="Fuente de alimentación de 5 V" loading="lazy"></span>
+              <span class="component-tag">Alimentación</span>
+              <span class="component-name">Fuente 5 V · 1 A</span>
+              <span class="component-more">Ver detalle</span>
+            </summary>
+            <p>Alimenta el montaje a través de los rieles. El servo nunca se conecta al regulador del ESP32.</p>
+          </details>
+        </article>
+        <article class="component-card reveal">
+          <details>
+            <summary>
+              <span class="component-figure component-figure--photo"><img src="/img/componentes/protoboard.jpg" alt="Protoboard" loading="lazy"></span>
+              <span class="component-tag">Montaje</span>
+              <span class="component-name">Protoboard</span>
+              <span class="component-more">Ver detalle</span>
+            </summary>
+            <p>Reparte +5 V y GND por los rieles del centro. Solo las señales viajan al ESP32.</p>
+          </details>
+        </article>
+        <article class="component-card reveal">
+          <details>
+            <summary>
+              <span class="component-figure component-figure--photo"><img src="/img/componentes/caja.png" alt="Caja protectora plástica" loading="lazy"></span>
+              <span class="component-tag">Estructura</span>
+              <span class="component-name">Caja protectora</span>
+              <span class="component-more">Ver detalle</span>
+            </summary>
+            <p>Guarda la electrónica y protege las conexiones dentro del tacho.</p>
+          </details>
+        </article>
+        <article class="component-card reveal">
+          <details>
+            <summary>
+              <span class="component-figure component-figure--photo"><img src="/img/componentes/cables.png" alt="Cables Dupont macho-macho, macho-hembra y hembra-hembra" loading="lazy"></span>
+              <span class="component-tag">Conexión</span>
+              <span class="component-name">Cables Dupont</span>
+              <span class="component-more">Ver detalle</span>
+            </summary>
+            <p>Macho-macho para la protoboard, macho-hembra hacia los módulos y hembra-hembra para unir rieles.</p>
+          </details>
+        </article>
+        <article class="component-card reveal">
+          <details>
+            <summary>
+              <span class="component-figure component-figure--photo"><img src="/img/componentes/tacho.png" alt="Tacho con tapa" loading="lazy"></span>
+              <span class="component-tag">Estructura</span>
+              <span class="component-name">Tacho</span>
+              <span class="component-more">Ver detalle</span>
+            </summary>
+            <p>Contenedor donde se montan la tapa, el servo y los sensores.</p>
+          </details>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ PROBLEMÁTICA ============================ -->
+  <section hidden class="section section-alt" id="problematica">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Problemática</span>
+        <h2>Residuos que se acumulan sin aviso.</h2>
+        <p class="section-sub">En los espacios universitarios, la generación de residuos es constante y
+          variable. Cuando el vaciado depende solo de la inspección manual, aparecen desbordamientos,
+          olores y deterioro de las áreas comunes.</p>
+      </div>
+
+      <div class="problem-grid">
+        <article class="feature-card problem-card reveal">
+          <span class="feature-icon"><svg class="icon"><use href="#i-trash"/></svg></span>
+          <span class="feature-index">01</span>
+          <h3>Acumulación de residuos sólidos</h3>
+          <p>Los tachos de la UTMACH reciben residuos durante toda la jornada y su capacidad se agota a
+            distintas horas según la ubicación. Sin una medición del nivel, la acumulación pasa
+            desapercibida hasta que el contenedor está prácticamente lleno.</p>
+        </article>
+        <article class="feature-card problem-card reveal">
+          <span class="feature-icon"><svg class="icon"><use href="#i-alert"/></svg></span>
+          <span class="feature-index">02</span>
+          <h3>Desbordamiento de contenedores</h3>
+          <p>Cuando el tacho supera su capacidad, los residuos caen al piso y se dispersan por los
+            pasillos. Esto obliga a una limpieza adicional, genera una imagen descuidada y puede
+            convertirse en un foco de contaminación dentro del campus.</p>
+        </article>
+        <article class="feature-card problem-card reveal">
+          <span class="feature-icon"><svg class="icon"><use href="#i-wind"/></svg></span>
+          <span class="feature-index">03</span>
+          <h3>Generación de malos olores</h3>
+          <p>La mezcla de residuos orgánicos y el tiempo que permanecen almacenados favorecen la
+            emanación de olores. El problema se intensifica en espacios cerrados o con poca ventilación
+            y afecta a estudiantes, docentes y personal administrativo.</p>
+        </article>
+        <article class="feature-card problem-card reveal">
+          <span class="feature-icon"><svg class="icon"><use href="#i-droplet"/></svg></span>
+          <span class="feature-index">04</span>
+          <h3>Contaminación y deterioro</h3>
+          <p>Los lixiviados y los residuos mal contenidos pueden manchar pisos, paredes y mobiliario.
+            Con el tiempo, esta situación deteriora los espacios universitarios y complica las labores
+            de limpieza y mantenimiento.</p>
+        </article>
+        <article class="feature-card problem-card reveal">
+          <span class="feature-icon"><svg class="icon"><use href="#i-clock"/></svg></span>
+          <span class="feature-index">05</span>
+          <h3>Dificultad para identificar el momento de vaciar</h3>
+          <p>El personal de limpieza no cuenta con un aviso objetivo sobre el estado de cada tacho.
+            Revisar uno por uno consume tiempo y no garantiza que el retiro ocurra justo antes del
+            desbordamiento, lo que provoca viajes innecesarios o tachos llenos por más tiempo.</p>
+        </article>
+        <article class="feature-card problem-card reveal">
+          <span class="feature-icon"><svg class="icon"><use href="#i-waves"/></svg></span>
+          <span class="feature-index">06</span>
+          <h3>Ausencia de datos para decidir</h3>
+          <p>Sin registros de llenado ni de calidad del aire, las decisiones sobre frecuencia de retiro
+            se toman por costumbre. ECO-UTMACH busca generar esos datos para que la planificación se
+            apoye en información medida y no solo en la apreciación visual.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ SOLUCIÓN TECNOLÓGICA ============================ -->
+  <section hidden class="section" id="solucion">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Solución tecnológica</span>
+        <h2>Un tacho que mide, avisa y se conecta.</h2>
+        <p class="section-sub">ECO-UTMACH convierte un contenedor común en un punto de monitoreo:
+          detecta a la persona, automatiza la tapa, calcula el nivel de llenado y publica la información
+          en una plataforma web para apoyar la labor del personal de limpieza.</p>
+      </div>
+
+      <div class="feature-grid solution-grid">
+        <article class="feature-card solution-card reveal">
+          <span class="feature-icon cyan"><svg class="icon"><use href="#i-waves"/></svg></span>
+          <span class="feature-index">01</span>
+          <h3>Detección de personas</h3>
+          <p>Un sensor ultrasónico frontal emite pulsos y mide el tiempo de retorno del eco. El ESP32
+            interpreta la distancia y considera que hay presencia cuando la persona se encuentra a
+            50 cm o menos del tacho.</p>
+          <ul class="check-list">
+            <li><svg class="icon"><use href="#i-check"/></svg> Sensor HC-SR04 frontal</li>
+            <li><svg class="icon"><use href="#i-check"/></svg> Umbral configurado en 50 cm</li>
+          </ul>
+        </article>
+        <article class="feature-card solution-card reveal">
+          <span class="feature-icon"><svg class="icon"><use href="#i-bolt"/></svg></span>
+          <span class="feature-index">02</span>
+          <h3>Apertura automática de la tapa</h3>
+          <p>Cuando se detecta presencia, el servomotor gira la tapa desde su posición cerrada hasta
+            el ángulo de apertura. La tapa permanece abierta mientras haya alguien cerca y se cierra
+            sola después de 3.5 segundos sin detección.</p>
+          <ul class="check-list">
+            <li><svg class="icon"><use href="#i-check"/></svg> Servomotor MG90S · 0° a 95°</li>
+            <li><svg class="icon"><use href="#i-check"/></svg> Cierre automático temporizado</li>
+          </ul>
+        </article>
+        <article class="feature-card solution-card reveal">
+          <span class="feature-icon cyan"><svg class="icon"><use href="#i-gauge"/></svg></span>
+          <span class="feature-index">03</span>
+          <h3>Medición del nivel de llenado</h3>
+          <p>Un segundo sensor ultrasónico apunta hacia el interior del tacho y mide la distancia hasta
+            la superficie de los residuos. Con esa distancia y la profundidad útil del contenedor, el
+            sistema calcula el porcentaje de llenado.</p>
+          <ul class="check-list">
+            <li><svg class="icon"><use href="#i-check"/></svg> Profundidad de referencia: 35 cm</li>
+            <li><svg class="icon"><use href="#i-check"/></svg> Conversión a escala de 0 a 100%</li>
+          </ul>
+        </article>
+        <article class="feature-card solution-card reveal">
+          <span class="feature-icon"><svg class="icon"><use href="#i-cpu"/></svg></span>
+          <span class="feature-index">04</span>
+          <h3>Procesamiento con ESP32</h3>
+          <p>El microcontrolador lee los sensores, descarta ecos inválidos mediante una mediana de tres
+            muestras, evalúa los umbrales y decide el estado de la tapa y el mensaje que se muestra en
+            la pantalla OLED.</p>
+          <ul class="check-list">
+            <li><svg class="icon"><use href="#i-check"/></svg> Filtrado de lecturas falsas</li>
+            <li><svg class="icon"><use href="#i-check"/></svg> Control de sensores y actuadores</li>
+          </ul>
+        </article>
+        <article class="feature-card solution-card reveal">
+          <span class="feature-icon amber"><svg class="icon"><use href="#i-screen"/></svg></span>
+          <span class="feature-index">05</span>
+          <h3>Visualización en la página web</h3>
+          <p>El ESP32 envía la telemetría por Wi-Fi al backend Java, que valida los datos y los difunde
+            al monitor en vivo. La página muestra proximidad, llenado, calidad del aire, estado de la
+            tapa e historial de lecturas.</p>
+          <ul class="check-list">
+            <li><svg class="icon"><use href="#i-check"/></svg> Backend Java + Spring Boot</li>
+            <li><svg class="icon"><use href="#i-check"/></svg> Monitor con SSE y respaldo por consulta</li>
+          </ul>
+        </article>
+        <article class="feature-card solution-card reveal">
+          <span class="feature-icon amber"><svg class="icon"><use href="#i-alert"/></svg></span>
+          <span class="feature-index">06</span>
+          <h3>Alertas cuando el tacho esté lleno</h3>
+          <p>El backend evalúa el porcentaje de llenado y el índice de olor con umbrales definidos:
+            60% y 90% para el llenado, 300 y 600 para el olor. La propuesta contempla avisar al personal
+            de limpieza cuando se alcance el nivel crítico y dejar el registro en el monitor.</p>
+          <ul class="check-list">
+            <li><svg class="icon"><use href="#i-check"/></svg> Umbrales configurables</li>
+            <li><svg class="icon"><use href="#i-check"/></svg> Historial de alertas en el monitor</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="callout warn reveal">
+        <svg class="icon"><use href="#i-alert"/></svg>
+        <p><strong>Alcance honesto:</strong> el envío de avisos al personal de limpieza es una función
+          propuesta dentro del proyecto. En esta etapa se implementan la medición, el monitor web y la
+          lógica de umbrales; la notificación externa (correo, mensajería o panel administrativo) queda
+          como trabajo futuro y no se presenta como una función ya terminada.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ OBJETIVOS ============================ -->
+  <section hidden class="section" id="objetivos">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Objetivos del proyecto</span>
+        <h2>Qué buscamos lograr.</h2>
+        <p class="section-sub">Un objetivo general de monitoreo y tres objetivos específicos: analizar,
+          aplicar la matemática y construir el prototipo.</p>
+      </div>
+
+      <div class="objective-hero reveal">
+        <span class="eyebrow">Objetivo general</span>
+        <p>Desarrollar un sistema de monitoreo inteligente mediante sensores para detectar el nivel de
+          llenado de los contenedores de residuos en la Universidad Técnica de Machala, facilitando la
+          labor del personal de limpieza y contribuyendo a mantener un campus limpio, ordenado y
+          acogedor para toda la comunidad universitaria.</p>
+      </div>
+
+      <div class="objective-grid">
+        <article class="objective-card reveal">
+          <span class="obj-num">OBJETIVO ESPECÍFICO 01</span>
+          <h3>Analizar la problemática</h3>
+          <p>Revisar la acumulación de residuos en la UTMACH y los antecedentes de sensores IoT
+            aplicados al monitoreo de contenedores.</p>
+        </article>
+        <article class="objective-card reveal">
+          <span class="obj-num">OBJETIVO ESPECÍFICO 02</span>
+          <h3>Aplicar lógica y matemática</h3>
+          <p>Usar porcentajes, conversiones, variables y condiciones para convertir la distancia medida
+            en un nivel de llenado.</p>
+        </article>
+        <article class="objective-card reveal">
+          <span class="obj-num">OBJETIVO ESPECÍFICO 03</span>
+          <h3>Construir el prototipo</h3>
+          <p>Integrar un ESP32, dos sensores ultrasónicos y una página web para monitorear el nivel de
+            los tachos.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ METODOLOGÍA ============================ -->
+  <section hidden class="section" id="metodologia">
+    <div class="container">
+      <div class="split-head reveal">
+        <div>
+          <span class="eyebrow">Metodología de desarrollo</span>
+          <h2>Prototipado incremental en cinco etapas.</h2>
+        </div>
+        <p class="section-sub">El proyecto avanza por versiones: primero se entiende el problema, luego
+          se diseña la lógica, después se construye el prototipo, se integra el hardware y finalmente se
+          valida en condiciones reales.</p>
+      </div>
+
+      <div class="diagram-panel reveal">
+        <p class="diagram-hint">Desliza para ver las 5 etapas →</p>
+        <svg viewBox="0 0 1000 110" role="img" aria-label="Esquema visual de las cinco etapas de la metodología">
+          <defs>
+            <marker id="stepArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0 0 10 5 0 10Z" fill="#4da3ff"/>
+            </marker>
+          </defs>
+          <line x1="70" y1="42" x2="920" y2="42" stroke="#315b8c" stroke-width="2" marker-end="url(#stepArrow)"/>
+          <g fill="#0b1c31" stroke="#4da3ff" stroke-width="1.5">
+            <circle cx="70" cy="42" r="15"/>
+            <circle cx="285" cy="42" r="15"/>
+            <circle cx="500" cy="42" r="15"/>
+            <circle cx="715" cy="42" r="15"/>
+            <circle cx="930" cy="42" r="15"/>
+          </g>
+          <g font-family="monospace" font-size="9" fill="#7dd3fc" text-anchor="middle">
+            <text x="70" y="46">1</text>
+            <text x="285" y="46">2</text>
+            <text x="500" y="46">3</text>
+            <text x="715" y="46">4</text>
+            <text x="930" y="46">5</text>
+          </g>
+          <g font-family="Segoe UI, sans-serif" font-size="10.5" fill="#c7d3e6" text-anchor="middle">
+            <text x="70" y="82">Análisis</text>
+            <text x="285" y="82">Diseño lógico</text>
+            <text x="500" y="82">Construcción</text>
+            <text x="715" y="82">Integración</text>
+            <text x="930" y="82">Validación</text>
+          </g>
+        </svg>
+        <p class="diagram-caption">Las etapas se ejecutan de forma incremental: cada una produce
+          información que alimenta a la siguiente y puede obligar a ajustar el diseño.</p>
+      </div>
+
+      <div class="method-grid">
+        <article class="method-card reveal">
+          <span class="method-num">ETAPA 01</span>
+          <h3>Análisis de necesidades</h3>
+          <p>Se identifican los problemas de acumulación y desbordamiento en la UTMACH y se revisan
+            antecedentes de sensores y tecnologías IoT aplicadas a contenedores inteligentes.</p>
+        </article>
+        <article class="method-card reveal">
+          <span class="method-num">ETAPA 02</span>
+          <h3>Diseño lógico y matemático</h3>
+          <p>Se definen el algoritmo, el pseudocódigo y los diagramas de flujo. Se establecen las
+            fórmulas de distancia y porcentaje, las variables, los operadores y las condiciones.</p>
+        </article>
+        <article class="method-card reveal">
+          <span class="method-num">ETAPA 03</span>
+          <h3>Construcción del prototipo base</h3>
+          <p>Se programa el ESP32 y se desarrolla el backend Java con la página web. En esta etapa se
+            prueba la lógica con datos simulados antes de conectar el hardware.</p>
+        </article>
+        <article class="method-card reveal">
+          <span class="method-num">ETAPA 04</span>
+          <h3>Integración y calibración</h3>
+          <p>Se montan los sensores, el servo y la OLED en el tacho, se ajustan los ángulos de la tapa,
+            la profundidad útil y los umbrales, y se verifica la alimentación y la tierra común.</p>
+        </article>
+        <article class="method-card reveal">
+          <span class="method-num">ETAPA 05</span>
+          <h3>Pruebas y evaluación final</h3>
+          <p>Se realizan pruebas de campo, se valida el funcionamiento con residuos reales y se evalúa
+            la utilidad del monitoreo. Esta etapa está prevista para después de conectar el prototipo.</p>
+        </article>
+      </div>
+
+      <div class="callout reveal">
+        <svg class="icon"><use href="#i-clock"/></svg>
+        <p><strong>Avance real:</strong> las etapas 1 a 3 cuentan con documentación y código; la etapa 4
+          está en preparación y la etapa 5 todavía no se ejecuta. No se reportan resultados de campo que
+          aún no se hayan obtenido.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ PRESUPUESTO ============================ -->
+  <section hidden class="section section-alt" id="presupuesto">
+    <div class="container">
+      <div class="split-head reveal">
+        <div>
+          <span class="eyebrow">Presupuesto</span>
+          <h2>Cuánto cuesta una unidad.</h2>
+        </div>
+        <p class="section-sub">Precios referenciales por componente para una unidad del prototipo. El
+          total depende del proveedor, del modelo de sensor y de si se utiliza un tacho nuevo o reutilizado.</p>
+      </div>
+
+      <div class="table-scroll reveal">
+        <table class="data-table budget-table">
+          <thead>
+            <tr>
+              <th>Componente</th>
+              <th class="num">Cant.</th>
+              <th class="num">Precio unit.</th>
+              <th class="num">Subtotal</th>
+              <th>Observación</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>ESP32 DevKit</td><td class="num">1</td><td class="num">$12.00</td><td class="num">$12.00</td><td>Controlador principal</td></tr>
+            <tr><td>Sensor ultrasónico HC-SR04</td><td class="num">2</td><td class="num">$2.50</td><td class="num">$5.00</td><td>Presencia y nivel</td></tr>
+            <tr><td>Servomotor MG90S</td><td class="num">1</td><td class="num">$3.00</td><td class="num">$3.00</td><td>Apertura de la tapa</td></tr>
+            <tr><td>Pantalla OLED 1.3&quot;</td><td class="num">1</td><td class="num">$6.00</td><td class="num">$6.00</td><td>Indicador local</td></tr>
+            <tr><td>Sensor de olores MQ-135</td><td class="num">1</td><td class="num">$4.00</td><td class="num">$4.00</td><td>Calidad de aire</td></tr>
+            <tr><td>Fuente de alimentación 5 V · 1 A</td><td class="num">1</td><td class="num">$6.00</td><td class="num">$6.00</td><td>Alimentación del circuito</td></tr>
+            <tr><td>Protoboard</td><td class="num">1</td><td class="num">$4.00</td><td class="num">$4.00</td><td>Montaje sin soldadura</td></tr>
+            <tr><td>Caja protectora</td><td class="num">1</td><td class="num">$8.00</td><td class="num">$8.00</td><td>Protege la electrónica</td></tr>
+            <tr><td>Cables Dupont (M-M, M-F, F-F)</td><td class="num">1 set</td><td class="num">$3.00</td><td class="num">$3.00</td><td>Señal y alimentación</td></tr>
+            <tr><td>Tacho</td><td class="num">1</td><td class="num">$10.00</td><td class="num">$10.00</td><td>Estructura física</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="budget-total reveal">
+        <div>
+          <span>Costo estimado por unidad</span>
+          <strong>$61.00 <small>USD · referencia con 2 sensores HC-SR04</small></strong>
+        </div>
+        <div>
+          <span>Rango estimado del proyecto</span>
+          <strong>$53 – $135 <small>según proveedor y versión de los componentes</small></strong>
+        </div>
+      </div>
+
+      <div class="callout warn reveal">
+        <svg class="icon"><use href="#i-alert"/></svg>
+        <p><strong>El presupuesto no incluye</strong> mano de obra, servicio de internet, desarrollo web,
+          envío de componentes ni herramientas. Los valores son referenciales y pueden variar según el
+          proveedor.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ IMPACTO Y BENEFICIOS ============================ -->
+  <section hidden class="section" id="impacto">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Impacto y beneficios</span>
+        <h2>Lo que ECO-UTMACH busca aportar.</h2>
+        <p class="section-sub">El beneficio no es solo tecnológico: un contenedor que avisa su estado
+          permite organizar mejor el trabajo, cuidar los espacios y reducir los efectos de un tacho
+          desbordado.</p>
+      </div>
+
+      <div class="impact-grid">
+        <article class="feature-card reveal">
+          <span class="feature-icon"><svg class="icon"><use href="#i-trash"/></svg></span>
+          <h3>Evitar el desbordamiento</h3>
+          <p>Conocer el nivel de llenado permite retirar los residuos antes de que el contenedor se
+            desborde y los desechos terminen en el piso.</p>
+        </article>
+        <article class="feature-card reveal">
+          <span class="feature-icon cyan"><svg class="icon"><use href="#i-gauge"/></svg></span>
+          <h3>Mejorar el control de residuos</h3>
+          <p>El historial de lecturas permite identificar los tachos que se llenan más rápido y ajustar
+            la frecuencia de recolección según el uso real.</p>
+        </article>
+        <article class="feature-card reveal">
+          <span class="feature-icon amber"><svg class="icon"><use href="#i-clock"/></svg></span>
+          <h3>Facilitar el trabajo del personal</h3>
+          <p>La información del monitor reduce la necesidad de revisar cada tacho manualmente y ayuda a
+            planificar recorridos más eficientes.</p>
+        </article>
+        <article class="feature-card reveal">
+          <span class="feature-icon"><svg class="icon"><use href="#i-spark"/></svg></span>
+          <h3>Mantener espacios limpios</h3>
+          <p>Un campus limpio y ordenado mejora la experiencia de estudiantes, docentes y visitantes, y
+            reduce las tareas correctivas por derrames o malos olores.</p>
+        </article>
+        <article class="feature-card reveal">
+          <span class="feature-icon cyan"><svg class="icon"><use href="#i-cpu"/></svg></span>
+          <h3>Incorporar tecnologías inteligentes</h3>
+          <p>El proyecto acerca el IoT, la programación y el análisis de datos a un problema cotidiano
+            de la universidad, con componentes accesibles y documentados.</p>
+        </article>
+        <article class="feature-card reveal">
+          <span class="feature-icon amber"><svg class="icon"><use href="#i-leaf"/></svg></span>
+          <h3>Fomentar el cuidado ambiental</h3>
+          <p>Mejorar la gestión de residuos contribuye a reducir la contaminación, los olores y el
+            deterioro de los espacios, y promueve una cultura de cuidado del campus.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ CONCLUSIONES ============================ -->
+  <section hidden class="section section-alt" id="conclusiones">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Conclusiones</span>
+        <h2>Lo que deja el proyecto.</h2>
+        <p class="section-sub">Síntesis del problema, los sensores, el ESP32 y el valor del monitoreo
+          para la comunidad universitaria.</p>
+      </div>
+
+      <div class="conclusion-list">
+        <div class="conclusion-item reveal">
+          <span class="num">01</span>
+          <p><strong>Problema real:</strong> el desbordamiento genera malos olores, contaminación y
+            deterioro. Se necesita saber cuánto tiene cada tacho, no solo recorridos periódicos.</p>
+        </div>
+        <div class="conclusion-item reveal">
+          <span class="num">02</span>
+          <p><strong>Sensores ultrasónicos:</strong> miden sin contacto, son económicos y no requieren
+            limpiar el interior del tacho. Con filtro y calibración estiman el nivel de llenado.</p>
+        </div>
+        <div class="conclusion-item reveal">
+          <span class="num">03</span>
+          <p><strong>ESP32:</strong> integra sensores, actuadores y conexión Wi-Fi. La lógica transforma
+            una señal en acciones: abrir o cerrar la tapa, mostrar el nivel o activar un aviso.</p>
+        </div>
+        <div class="conclusion-item reveal">
+          <span class="num">04</span>
+          <p><strong>Monitoreo web:</strong> datos, historial y umbrales sustituyen la revisión visual
+            por una gestión basada en lecturas y mejoran la planificación de los retiros.</p>
+        </div>
+        <div class="conclusion-item reveal">
+          <span class="num">05</span>
+          <p><strong>Prototipo académico:</strong> componentes accesibles y documentación abierta.
+            Base para conectar el equipo físico, validar en campo y notificar al personal.</p>
+        </div>
+      </div>
+
+      <div class="callout reveal">
+        <svg class="icon"><use href="#i-spark"/></svg>
+        <p><strong>Trabajo futuro:</strong> conectar el ESP32, calibrar con residuos reales, validar en
+          campo y evaluar avisos al personal de limpieza (etapa 5 de la metodología).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ DISEÑO Y CONEXIONES ============================ -->
+  <section hidden class="section section-alt" id="circuito">
+    <div class="container">
+      <div class="split-head reveal">
+        <div>
+          <span class="eyebrow">Diseño y conexiones</span>
+          <h2>Montaje sobre protoboard.</h2>
+        </div>
+        <p class="section-sub">Los cables positivos y negativos llegan a los rieles del centro de la
+          protoboard; solo las señales van al ESP32.</p>
+      </div>
+
+      <div class="diagram-panel circuit-panel reveal">
+        <figure class="circuit-photo">
+          <img src="/img/conexiones/montaje.jpg?v=1" alt="Montaje real del prototipo sobre protoboard: el ESP32, los sensores, la pantalla OLED y el servomotor conectados con cables" loading="lazy">
+        </figure>
+        <p class="diagram-caption">Montaje del prototipo sobre protoboard con el ESP32, los sensores, la
+          pantalla OLED y el servomotor. La asignación de pines de cada señal está en la tabla de abajo.</p>
+      </div>
+
+      <div class="table-scroll reveal">
+        <table class="data-table wire-table">
+          <thead>
+            <tr>
+              <th>Conexión</th>
+              <th>Va a</th>
+              <th>Detalle</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>ESP32 · VIN y GND</td><td>Riel +5 V · riel GND</td><td>Alimentación desde los rieles</td></tr>
+            <tr><td>HC-SR04 externo · TRIG y ECHO</td><td><code>GPIO25</code> · <code>GPIO26</code></td><td>Sensor de presencia frente al tacho</td></tr>
+            <tr><td>HC-SR04 interno · TRIG y ECHO</td><td><code>GPIO18</code> · <code>GPIO19</code></td><td>Sensor de nivel dentro del tacho</td></tr>
+            <tr><td>Sensor de olores · DO</td><td><code>GPIO35</code></td><td>Salida digital del módulo</td></tr>
+            <tr><td>Servo MG90S · señal</td><td><code>GPIO13</code></td><td>0° cerrada · 95° abierta</td></tr>
+            <tr><td>Zumbador · señal</td><td><code>GPIO27</code></td><td>Pulsos de 2 kHz cuando hay alerta</td></tr>
+            <tr><td>OLED · SDA y SCL</td><td><code>GPIO21</code> · <code>GPIO23</code></td><td>I2C, dirección 0x3C</td></tr>
+            <tr><td>OLED · VCC y GND</td><td><code>3V3</code> · riel GND</td><td>Pantalla alimentada a 3.3 V</td></tr>
+            <tr><td>HC-SR04 externo e interno · VCC y GND</td><td>Riel +5 V · riel GND</td><td>Los dos comparten los rieles</td></tr>
+            <tr><td>Sensor de olores · VCC y GND</td><td>Riel +5 V · riel GND</td><td>Necesita calentamiento</td></tr>
+            <tr><td>Servo MG90S · V+ y GND</td><td>Riel +5 V · riel GND</td><td>No usar el regulador del ESP32</td></tr>
+            <tr><td>Fuente 5 V · + y −</td><td>Rieles de la protoboard</td><td>Alimenta todo el montaje</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout warn reveal">
+        <svg class="icon"><use href="#i-alert"/></svg>
+        <p><strong>Antes de energizar:</strong> comprueba el voltaje de tu OLED (3.3 V) y, si el ECHO
+          de tus HC-SR04 entrega 5 V, usa un divisor de 1 kΩ / 2 kΩ antes del GPIO. La fuente, el ESP32
+          y el servo deben compartir la misma tierra.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ MONITOR EN VIVO ============================ -->
+  <section hidden class="section monitor-section" id="monitor">
+    <div class="container">
+      <div class="monitor-head reveal">
+        <div>
+          <span class="eyebrow"><span class="live-pulse"></span> Apartado exclusivo · telemetría</span>
+          <h2>Monitor en vivo del tacho</h2>
+          <p class="section-sub">Estado sincronizado del sistema embebido: sensores, actuador y pantalla OLED.
+            Los datos llegan por SSE desde <code>POST /api/smart-bin/telemetry</code>.</p>
+        </div>
+        <div class="monitor-toolbar">
+          <span class="status-pill waiting" id="deviceStatus">
+            <span class="status-dot"></span>
+            <span id="deviceStatusText">Esperando datos</span>
+          </span>
+          <span class="meta-chip" id="deviceIdChip"><svg class="icon"><use href="#i-cpu"/></svg> <span id="deviceIdText">tacho-01</span></span>
+          <span class="meta-chip" id="sourceChip" hidden><svg class="icon"><use href="#i-bolt"/></svg> Simulador</span>
+          <span class="meta-chip" id="transportChip"><svg class="icon"><use href="#i-wifi"/></svg> <span id="transportText">Conectando…</span></span>
+        </div>
+      </div>
+
+      <div class="monitor-updated">
+        <span><svg class="icon"><use href="#i-clock"/></svg> <span id="lastUpdate">Sin lecturas recibidas</span></span>
+        <span class="updated-sep" aria-hidden="true">·</span>
+        <span id="streamInfo">La web se actualiza automáticamente</span>
+      </div>
+
+      <div class="monitor-grid">
+        <!-- Tapa automática -->
+        <article class="panel-card lid-card reveal" id="lidCard">
+          <div class="lid-copy">
+            <header class="panel-head">
+              <span class="sensor-icon"><svg class="icon"><use href="#i-cpu"/></svg></span>
+              <div>
+                <h3>Tapa automática</h3>
+                <p>Servomotor MG90S · apertura sin contacto por proximidad</p>
+              </div>
+              <span class="state-tag" id="lidTag">CERRADA</span>
+            </header>
+            <div class="lid-readout">
+              <div><span>ESTADO</span><strong id="lidReadoutState">CERRADA</strong></div>
+              <div><span>SERVO</span><strong id="lidReadoutAngle">0°</strong></div>
+              <div><span>PERSONA</span><strong id="lidReadoutDistance">0 cm</strong></div>
+            </div>
+            <p class="lid-hint" id="lidHint">ESP32 no conectado: los valores están en cero hasta recibir
+              la primera lectura. La tapa se abre cuando detecta a alguien a menos de 50 cm.</p>
+          </div>
+          <div class="lid-stage" aria-hidden="true">
+            <div class="lid-demo" id="lidDemo">
+              <svg class="lid-svg" viewBox="0 0 260 260" role="presentation">
+                <defs>
+                  <linearGradient id="lidMetal" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#16375e"/>
+                    <stop offset="1" stop-color="#050b14"/>
+                  </linearGradient>
+                  <clipPath id="lidBodyClip">
+                    <rect x="98" y="100" width="84" height="138" rx="12"/>
+                  </clipPath>
+                  <radialGradient id="lidGlow" cx="0.5" cy="0" r="0.9">
+                    <stop offset="0" stop-color="#7dd3fc" stop-opacity=".5"/>
+                    <stop offset="1" stop-color="#7dd3fc" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+                <ellipse cx="140" cy="244" rx="62" ry="7" fill="rgba(0,0,0,.45)"/>
+                <circle class="lid-wave" cx="36" cy="172" r="16"/>
+                <circle class="lid-wave wave-b" cx="36" cy="172" r="30"/>
+                <circle class="lid-wave wave-c" cx="36" cy="172" r="44"/>
+                <rect class="lid-mouth" x="98" y="94" width="84" height="8" rx="4" fill="url(#lidGlow)"/>
+                <rect x="98" y="100" width="84" height="138" rx="12" fill="url(#lidMetal)" stroke="rgba(77,163,255,.55)"/>
+                <g clip-path="url(#lidBodyClip)" stroke="rgba(255,255,255,.09)" stroke-width="9">
+                  <path d="M100 232 160 100"/>
+                  <path d="M130 240 190 116"/>
+                  <path d="M160 240 198 154"/>
+                </g>
+                <rect x="114" y="126" width="52" height="32" rx="6" fill="#04101f" stroke="rgba(125,211,252,.45)"/>
+                <circle cx="140" cy="142" r="3" fill="#7dd3fc"/>
+                <rect x="90" y="100" width="10" height="14" rx="2" fill="#0b1b30" stroke="rgba(125,211,252,.5)"/>
+                <g class="lid-group">
+                  <rect x="88" y="78" width="104" height="22" rx="9" fill="url(#lidMetal)" stroke="rgba(125,211,252,.7)"/>
+                  <rect x="122" y="67" width="36" height="11" rx="5.5" fill="#0b1b30" stroke="rgba(125,211,252,.45)"/>
+                </g>
+              </svg>
+              <div class="lid-meta">
+                <span class="lid-state" id="lidState">CERRADA</span>
+                <span class="lid-angle" id="lidAngle">0°</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Proximidad -->
+        <article class="sensor-card reveal" id="proximityCard">
+          <header class="sensor-head">
+            <span class="sensor-icon"><svg class="icon"><use href="#i-waves"/></svg></span>
+            <div>
+              <h3>Proximidad</h3>
+              <p>Ultrasónico 1 · tapa</p>
+            </div>
+            <span class="state-tag" id="proximityTag">SIN DATOS</span>
+          </header>
+          <div class="sensor-value">
+            <span class="big" id="proximityValue">0.0</span><span class="unit">cm</span>
+          </div>
+          <p class="sensor-hint" id="proximityHint">ESP32 no conectado · sin lectura del sensor</p>
+          <div class="proximity-visual" aria-hidden="true">
+            <span class="sonar-ring"></span>
+            <span class="sonar-ring r2"></span>
+            <span class="sonar-ring r3"></span>
+            <span class="sonar-core"><svg class="icon"><use href="#i-waves"/></svg></span>
+            <span class="proximity-line"></span>
+          </div>
+        </article>
+
+        <!-- Nivel de llenado -->
+        <article class="sensor-card reveal" id="fillCard">
+          <header class="sensor-head">
+            <span class="sensor-icon cyan"><svg class="icon"><use href="#i-gauge"/></svg></span>
+            <div>
+              <h3>Nivel de llenado</h3>
+              <p>Ultrasónico 2 · distancia</p>
+            </div>
+            <span class="state-tag" id="fillStatus">SIN DATOS</span>
+          </header>
+          <div class="sensor-value">
+            <span class="big" id="fillValue">0</span><span class="unit">%</span>
+          </div>
+          <div class="meter" role="progressbar" aria-label="Nivel de llenado" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="fillMeter">
+            <div class="meter-fill" id="fillBar"></div>
+            <span class="meter-tick tick-medium" id="tickMedium"><i></i><b>60%</b></span>
+            <span class="meter-tick tick-full" id="tickFull"><i></i><b>90%</b></span>
+          </div>
+          <p class="sensor-hint" id="fillDistance">ESP32 no conectado · fondo a 40 cm</p>
+        </article>
+
+        <!-- Olores -->
+        <article class="sensor-card reveal" id="odorCard">
+          <header class="sensor-head">
+            <span class="sensor-icon amber"><svg class="icon"><use href="#i-wind"/></svg></span>
+            <div>
+              <h3>Sensor de olores</h3>
+              <p>Calidad de aire · MQ-135</p>
+            </div>
+            <span class="state-tag" id="odorStatus">SIN DATOS</span>
+          </header>
+          <div class="sensor-value">
+            <span class="big" id="odorValue">0</span><span class="unit">/ <span id="odorMaxLabel">1023</span></span>
+          </div>
+          <div class="meter odor-meter" role="progressbar" aria-label="Índice de olor" aria-valuemin="0" aria-valuemax="1023" aria-valuenow="0" id="odorMeter">
+            <div class="meter-fill" id="odorBar"></div>
+            <span class="meter-tick tick-medium" id="odorTickModerate"><i></i><b>300</b></span>
+            <span class="meter-tick tick-full" id="odorTickAlert"><i></i><b>600</b></span>
+          </div>
+          <p class="sensor-hint" id="odorHint">ESP32 no conectado · sin lectura del sensor</p>
+        </article>
+
+        <!-- Gráfica -->
+        <article class="panel-card chart-card reveal">
+          <header class="panel-head">
+            <div>
+              <h3>Historial reciente</h3>
+              <p>Llenado (%) e índice de olor (normalizado) · <span id="chartSamples">0 muestras</span></p>
+            </div>
+            <div class="chart-legend">
+              <span class="legend-item"><i class="dot mint"></i> Llenado</span>
+              <span class="legend-item"><i class="dot amber"></i> Olor</span>
+            </div>
+          </header>
+          <div class="chart-wrap">
+            <canvas id="chartCanvas" aria-label="Gráfica de llenado y olor en el tiempo" role="img"></canvas>
+          </div>
+        </article>
+
+        <!-- Alertas -->
+        <article class="panel-card alerts-card reveal">
+          <header class="panel-head">
+            <div>
+              <h3>Alertas automáticas</h3>
+              <p>Calculadas por el backend con los umbrales configurados</p>
+            </div>
+            <span class="alerts-count" id="alertsCount">0</span>
+          </header>
+          <ul class="alerts-list" id="alertsList" aria-live="polite">
+            <li class="alert-empty">
+              <span class="alert-icon info"><svg class="icon"><use href="#i-shield"/></svg></span>
+              <span>Esperando telemetría para evaluar umbrales.</span>
+            </li>
+          </ul>
+          <footer class="alerts-footer">
+            <span>Offline tras <strong id="offlineAfterLabel">15 s</strong> sin datos</span>
+            <span class="alerts-rule">60% medio · 90% lleno · 600 olor</span>
+          </footer>
+        </article>
+
+        <!-- OLED -->
+        <article class="panel-card oled-card reveal">
+          <header class="panel-head">
+            <div>
+              <h3>Pantalla OLED 1.3&quot;</h3>
+              <p>Vista sincronizada del equipo en sitio</p>
+            </div>
+            <span class="state-tag oled-tag" id="oledTag">SIN DATOS</span>
+          </header>
+          <div class="oled-device">
+            <div class="oled-screen" id="oledScreen">
+              <div class="oled-scanlines" aria-hidden="true"></div>
+              <div class="oled-top">
+                <span class="oled-brand">ECO-UTM</span>
+                <span class="oled-id" id="oledDevice">tacho-01</span>
+              </div>
+              <div class="oled-msg" id="oledMessage">ESPERANDO DATOS…</div>
+              <div class="oled-row"><span>NIVEL</span><strong id="oledFill">0%</strong></div>
+              <div class="oled-row"><span>OLOR</span><strong id="oledOdor">0</strong></div>
+              <div class="oled-row"><span>TAPA</span><strong id="oledLid">CERRADA</strong></div>
+              <div class="oled-bottom">
+                <span class="oled-wifi"><svg class="icon"><use href="#i-wifi"/></svg> <span id="oledConn">SIN ENLACE</span></span>
+                <span class="oled-live"><i id="oledLiveDot"></i> LIVE</span>
+              </div>
+            </div>
+            <div class="oled-caption">
+              <span class="oled-size">1.3&quot;</span>
+              <p>128 × 64 px · I2C<br><span id="oledSyncCaption">Sincronización pendiente</span></p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Simulador -->
+        <article class="panel-card sim-card reveal" id="simulador">
+          <header class="panel-head">
+            <div>
+              <h3>Simulador de telemetría</h3>
+              <p>Prueba la web sin hardware. Envía al mismo endpoint con <code>source: SIMULATOR</code>.</p>
+            </div>
+            <span class="meta-chip sim-chip"><svg class="icon"><use href="#i-bolt"/></svg> tacho-sim</span>
+          </header>
+
+          <div class="sim-grid">
+            <div class="sim-controls">
+              <div class="sim-field">
+                <div class="sim-label">
+                  <label for="simProximity">Proximidad <span class="sim-sub">Ultrasónico 1</span></label>
+                  <output id="simProximityOut" for="simProximity">0.0 cm</output>
+                </div>
+                <input type="range" id="simProximity" min="0" max="200" step="0.5" value="0">
+                <span class="sim-status" id="simProximityState">Sin datos · tapa cerrada</span>
+              </div>
+              <div class="sim-field">
+                <div class="sim-label">
+                  <label for="simFill">Nivel de llenado <span class="sim-sub">Ultrasónico 2</span></label>
+                  <output id="simFillOut" for="simFill">0%</output>
+                </div>
+                <input type="range" id="simFill" min="0" max="100" step="1" value="0">
+                <span class="sim-status" id="simFillState">Disponible · distancia 35.0 cm</span>
+              </div>
+              <div class="sim-field">
+                <div class="sim-label">
+                  <label for="simOdor">Índice de olor <span class="sim-sub">MQ-135</span></label>
+                  <output id="simOdorOut" for="simOdor">0</output>
+                </div>
+                <input type="range" id="simOdor" min="0" max="1023" step="1" value="0">
+                <span class="sim-status" id="simOdorState">Fresco</span>
+              </div>
+            </div>
+
+            <div class="sim-side">
+              <div class="sim-field">
+                <div class="sim-label">
+                  <label for="simOled">Mensaje OLED <span class="sim-sub">opcional</span></label>
+                  <span class="sim-counter" id="simOledCount">0/64</span>
+                </div>
+                <input type="text" id="simOled" maxlength="64" placeholder="Si se deja vacío, el backend lo genera">
+              </div>
+              <div class="sim-presets">
+                <button type="button" class="btn btn-tiny" id="btnFullScenario">Escenario: tacho lleno</button>
+                <button type="button" class="btn btn-tiny" id="btnOkScenario">Escenario: todo en orden</button>
+              </div>
+              <div class="sim-actions">
+                <button type="button" class="btn btn-primary" id="btnSendSim">
+                  Enviar telemetría <svg class="icon"><use href="#i-arrow"/></svg>
+                </button>
+                <button type="button" class="btn btn-ghost" id="btnAutoSim" aria-pressed="false">
+                  <span class="auto-dot"></span> Auto simular
+                </button>
+              </div>
+              <p class="sim-note" id="simNote">Las lecturas simuladas aparecen en el monitor marcadas como «Simulador».</p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ CONTACTO ============================ -->
+  <section hidden class="section section-contact" id="contacto">
+    <div class="container contact-grid">
+      <div class="contact-copy reveal">
+        <span class="eyebrow">Demo guiada</span>
+        <h2>¿Lo probamos con tu operación?</h2>
+        <p class="section-sub">Cuéntanos dónde se instalaría el tacho y qué necesitas monitorear.
+          Preparamos una demo con telemetría en vivo, alertas y calibración de umbrales.</p>
+        <ul class="contact-points">
+          <li><span class="feature-icon"><svg class="icon"><use href="#i-screen"/></svg></span>
+            <div><strong>Demo del monitor</strong><span>Panel en vivo con datos reales o simulados.</span></div></li>
+          <li><span class="feature-icon cyan"><svg class="icon"><use href="#i-cpu"/></svg></span>
+            <div><strong>Revisión técnica</strong><span>Sensores, alimentación y montaje en protoboard.</span></div></li>
+          <li><span class="feature-icon amber"><svg class="icon"><use href="#i-clock"/></svg></span>
+            <div><strong>Respuesta en 24–48 h</strong><span>Ajustamos umbrales y escenarios de alerta.</span></div></li>
+        </ul>
+        <div class="contact-meta">
+          <span><svg class="icon"><use href="#i-mail"/></svg> hola@ecoutmach.local</span>
+          <span><svg class="icon"><use href="#i-bluetooth"/></svg> Bluetooth para diagnóstico local</span>
+        </div>
+      </div>
+
+      <form class="contact-form reveal" id="contactForm" novalidate>
+        <div class="form-head">
+          <h3>Solicitar demo</h3>
+          <p>Formulario de demostración: no envía datos a un servidor.</p>
+        </div>
+        <div class="field">
+          <label for="contactName">Nombre</label>
+          <input type="text" id="contactName" name="name" placeholder="Tu nombre" autocomplete="name" required>
+        </div>
+        <div class="field">
+          <label for="contactEmail">Correo</label>
+          <input type="email" id="contactEmail" name="email" placeholder="tu@correo.com" autocomplete="email" required>
+        </div>
+        <div class="field">
+          <label for="contactMessage">¿Qué quieres monitorear?</label>
+          <textarea id="contactMessage" name="message" rows="4" placeholder="Ej.: tacho de residuos orgánicos en un campus universitario" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">
+          Enviar solicitud <svg class="icon"><use href="#i-arrow"/></svg>
+        </button>
+        <p class="form-success" id="contactSuccess" role="status" hidden>
+          <svg class="icon"><use href="#i-check"/></svg> ¡Solicitud registrada! Te contactaremos con una demo.
+        </p>
+        <p class="form-foot">También puedes explorar el <a href="/monitor">monitor en vivo</a> ahora mismo.</p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div>
+      <a class="brand" href="/" aria-label="EcoUtmach, inicio">
+        <span class="brand-mark"><svg class="icon"><use href="#i-leaf"/></svg></span>
+        <span class="brand-name">Eco<span>Utmach</span></span>
+      </a>
+      <p>Sistema inteligente de monitoreo de residuos con ESP32, sensores ultrasónicos y plataforma
+        web para la Universidad Técnica de Machala.</p>
+    </div>
+    <div class="footer-links">
+      <a href="/proyecto">Proyecto</a>
+      <a href="/componentes">Componentes</a>
+      <a href="/monitor">Monitor en vivo</a>
+      <a href="/presupuesto">Presupuesto</a>
+      <a href="/equipo">Equipo</a>
+      <a href="/contacto">Contacto</a>
+    </div>
+    <div class="footer-status">
+      <span><svg class="icon"><use href="#i-wifi"/></svg> Wi-Fi + Bluetooth</span>
+      <span><svg class="icon"><use href="#i-cpu"/></svg> ESP32 · Spring Boot</span>
+      <span class="footer-copy">© <span id="year">2026</span> EcoUtmach · Demo académica</span>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ============================ MENÚ LATERAL DE SECCIONES ============================ -->
+<div class="index-dock">
+  <div class="index-backdrop" id="indexBackdrop" aria-hidden="true"></div>
+  <nav class="index-panel" id="indexPanel" aria-label="Índice de secciones">
+    <div class="index-brand">
+      <span class="index-brand-badge"><svg class="icon"><use href="#i-leaf"/></svg></span>
+      <span class="index-brand-name">EcoUtmach</span>
+      <button class="index-close" id="indexClose" type="button" aria-label="Cerrar menú de secciones">
+        <svg class="icon"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="index-label">Secciones</div>
+    <div class="index-links">
+      <a class="index-link" data-index-link href="/proyecto"><svg class="icon"><use href="#i-book"/></svg><span>Proyecto</span></a>
+      <a class="index-link" data-index-link href="/equipo"><svg class="icon"><use href="#i-users"/></svg><span>Integrantes</span></a>
+      <a class="index-link" data-index-link href="/componentes"><svg class="icon"><use href="#i-cube"/></svg><span>Componentes</span></a>
+      <a class="index-link" data-index-link href="/problematica"><svg class="icon"><use href="#i-alert"/></svg><span>Problemática</span></a>
+      <a class="index-link" data-index-link href="/solucion"><svg class="icon"><use href="#i-spark"/></svg><span>Solución</span></a>
+      <a class="index-link" data-index-link href="/objetivos"><svg class="icon"><use href="#i-target"/></svg><span>Objetivos</span></a>
+      <a class="index-link" data-index-link href="/metodologia"><svg class="icon"><use href="#i-route"/></svg><span>Metodología</span></a>
+      <a class="index-link" data-index-link href="/presupuesto"><svg class="icon"><use href="#i-wallet"/></svg><span>Presupuesto</span></a>
+      <a class="index-link" data-index-link href="/impacto"><svg class="icon"><use href="#i-globe"/></svg><span>Impacto</span></a>
+      <a class="index-link" data-index-link href="/conclusiones"><svg class="icon"><use href="#i-flag"/></svg><span>Conclusiones</span></a>
+      <a class="index-link" data-index-link href="/conexiones"><svg class="icon"><use href="#i-plug"/></svg><span>Conexiones</span></a>
+      <a class="index-link" data-index-link href="/monitor"><svg class="icon"><use href="#i-screen"/></svg><span>Monitor</span></a>
+      <a class="index-link" data-index-link href="/contacto"><svg class="icon"><use href="#i-mail"/></svg><span>Contacto</span></a>
+    </div>
+    <div class="index-foot">Universidad Técnica de Machala</div>
+  </nav>
+</div>
+
+<noscript>
+  <style>
+    main > section[hidden] { display: block !important; }
+  </style>
+</noscript>
+<script src="/js/app.js?v=32" defer></script>
+</body>
+</html>
